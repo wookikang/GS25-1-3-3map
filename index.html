@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>1-3-1 파트별 점포 위치 지도</title>
+  <title>GS25 파트별 점포 위치 지도</title>
 
   <!-- 스마트폰 홈 화면 앱 타일(공식 GS25 2단 로고) 및 전체화면 앱(PWA) 설정 -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -64,7 +64,7 @@
       ctx.arc(dotX, dotY, 11.5, 0, Math.PI * 2);
       ctx.fill();
 
-      const partColors = ["#EF4444","#F97316","#EAB308"];
+      const partColors = ["#EF4444","#F97316","#EAB308","#10B981","#0EA5E9","#6366F1","#A855F7"];
       const gap = 30;
       const startX = size * 0.5 - (gap * (partColors.length - 1)) / 2;
       partColors.forEach((col, i) => {
@@ -89,7 +89,7 @@
       document.head.appendChild(stdIcon);
 
       const manifest = {
-        name: "1-3-1 파트별 점포 위치 지도",
+        name: "GS25 파트별 점포 위치 지도",
         short_name: "GS25 점포지도",
         start_url: window.location.href,
         display: "standalone",
@@ -171,11 +171,8 @@
   <script id="config-script">
     const DEFAULT_KAKAO_JS_KEY = "";
     const PREBAKED_COORDS = {};
-    const REGION_CONFIG = {"label":"서울 구로구 · 금천구","centerLat":37.4925,"centerLng":126.8725,"radius":12000,"priorityKeywords":["구로구","금천구","영등포구","양천구","광명시"]};
-    const CUSTOM_EXACT_ADDRESSES = {
-  "GS25개봉가늠점": "서울 구로구 개봉로 123",
-  "GS25남구로점": "서울 구로구 도림로 57"
-};
+    const REGION_CONFIG = {"label":"서울 구로·금천","centerLat":37.4925,"centerLng":126.8725,"radius":12000,"priorityKeywords":["구로구","금천구","영등포구","양천구","광명시"]};
+    const CUSTOM_EXACT_ADDRESSES = {};
   </script>
 
   <!-- 상단 헤더 -->
@@ -187,10 +184,10 @@
       </div>
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">1-3-1 파트별 점포 위치 지도</h1>
-          <span class="text-[11px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 shrink-0">6개점</span>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">GS25 파트별 점포 위치 지도</h1>
+          <span class="text-[11px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 shrink-0">108개점</span>
         </div>
-        <p id="headerStatus" class="text-[11px] text-slate-500 truncate">편의점(CS2) 및 지정 주소 정밀 매핑</p>
+        <p id="headerStatus" class="text-[11px] text-slate-500 truncate">지정 주소 최우선 · 편의점(CS2) 정밀 매핑</p>
       </div>
     </div>
 
@@ -202,7 +199,7 @@
         💾 확정코드 복사
       </button>
       <button onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-bold text-[11px] flex items-center gap-1 shadow-xs transition">
-        <span>💬</span><span>공유</span>
+        <span>💬</span><span>팀원 공유</span>
       </button>
     </div>
   </header>
@@ -210,7 +207,7 @@
   <!-- 수동 위치 보정 모드 안내 배너 -->
   <div id="calibModeBanner" class="hidden bg-amber-500 text-white px-3 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 z-30 shadow-md shrink-0">
     <div class="flex items-center gap-2">
-      <span>🎯 <strong id="calibTargetName" class="underline"></strong> 위치 보정 모드: 지도 위 실제 위치를 직접 클릭하거나 우측에 주소를 검색하세요.</span>
+      <span>🎯 <strong id="calibTargetName" class="underline"></strong> 위치 보정 모드: 지도 위 실제 위치를 클릭하거나 우측에 주소를 검색하세요.</span>
     </div>
     <div class="flex items-center gap-1.5 w-full sm:w-auto">
       <input id="calibAddrInput" type="text" placeholder="도로명주소 또는 건물명 입력"
@@ -229,10 +226,10 @@
   <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 shrink-0 z-20 space-y-2">
     <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
       <button id="tabMapBtn" onclick="switchMobileView('map')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">
-        🗺️ 카카오지도 보기
+        🗺️ 지도 보기
       </button>
       <button id="tabListBtn" onclick="switchMobileView('list')" class="py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">
-        📋 점포 목록 (<span id="mobileCountBadge">6</span>)
+        📋 목록 보기 (<span id="mobileCountBadge">108</span>)
       </button>
     </div>
     <div id="mobilePartBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
@@ -266,13 +263,13 @@
             </div>
           </div>
           <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/70">
-            <span class="text-slate-600">카카오맵 즐겨찾기 체크: <strong id="progressText" class="text-slate-900">0 / 6</strong></span>
+            <span class="text-slate-600">카카오맵 즐겨찾기 체크: <strong id="progressText" class="text-slate-900">0 / 108</strong></span>
             <button onclick="resetChecked()" class="text-slate-400 hover:text-red-500 underline">체크초기화</button>
           </div>
         </div>
 
         <div class="flex items-center justify-between text-[11px] text-slate-500">
-          <span>표시 점포 <strong id="filteredCount" class="text-slate-800">6</strong>개</span>
+          <span>표시 점포 <strong id="filteredCount" class="text-slate-800">108</strong>개</span>
           <button onclick="openKeyModal()" class="text-slate-400 hover:text-slate-700 underline">🔑 API 키 변경</button>
         </div>
       </div>
@@ -330,7 +327,7 @@
         <!-- 파트 범례 -->
         <div class="bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-slate-200 p-2.5 max-w-[240px]">
           <div class="flex items-center justify-between mb-1.5 gap-2">
-            <span class="text-[11px] font-bold text-slate-800">파트별 색상 (3개 파트)</span>
+            <span class="text-[11px] font-bold text-slate-800">파트별 색상 (7개 파트)</span>
             <button onclick="toggleLegend()" id="legendToggleText" class="text-[10px] text-blue-600 font-semibold">접기</button>
           </div>
           <div id="legendGrid" class="grid grid-cols-2 gap-x-2.5 gap-y-1 text-[11px]"></div>
@@ -353,11 +350,11 @@
         <div class="grid grid-cols-4 gap-1.5 mt-3">
           <a id="cardKakaoLink" href="#" target="_blank" rel="noopener"
             class="col-span-2 py-2 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-bold text-xs flex items-center justify-center gap-1 shadow-xs">
-            <span>📍</span><span>카카오맵 열기</span>
+            <span>📍</span><span>카카오맵 앱 열기</span>
           </a>
           <button onclick="startCalibFromCard()"
             class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs">
-            위치보정
+            보정
           </button>
           <button onclick="copySelectedStore()"
             class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
@@ -435,6 +432,22 @@
   "이강일": {
     "hex": "#EAB308",
     "short": "이"
+  },
+  "임동일": {
+    "hex": "#10B981",
+    "short": "임"
+  },
+  "임정환": {
+    "hex": "#0EA5E9",
+    "short": "임"
+  },
+  "전혜진": {
+    "hex": "#6366F1",
+    "short": "전"
+  },
+  "황세민": {
+    "hex": "#A855F7",
+    "short": "황"
   }
 };
     const RAW_STORES = [
@@ -444,7 +457,67 @@
   },
   {
     "파트명": "김나경",
+    "점포명": "GS25개봉메트로점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25개봉중앙점"
+  },
+  {
+    "파트명": "김나경",
     "점포명": "GS25고척공원점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25고척으뜸점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25고척중앙점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25구로개봉점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25구로사거리점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25고척마을마당점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25오류행운점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25신도림점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25포스빌점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25개봉으뜸점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25고척대흥점"
+  },
+  {
+    "파트명": "김나경",
+    "점포명": "GS25구로한일점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로아트점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25남구로가온점"
   },
   {
     "파트명": "박호민",
@@ -452,7 +525,95 @@
   },
   {
     "파트명": "박호민",
+    "점포명": "GS25남구로포인트점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로지타워몰점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25가리봉사랑점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로계영점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로동양점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로래미안점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로문성점"
+  },
+  {
+    "파트명": "박호민",
     "점포명": "GS25구로타워점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로하이앤드점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25뉴구로가온점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로럭키점"
+  },
+  {
+    "파트명": "박호민",
+    "점포명": "GS25구로혁신점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25개봉성심점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25개봉한마을점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25구로경인점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25골든타워점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25구로우신점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25구로코업점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25궁동본점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25궁동상지점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25궁동중앙점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25오류동도점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25오류소담점"
   },
   {
     "파트명": "이강일",
@@ -460,14 +621,273 @@
   },
   {
     "파트명": "이강일",
-    "점포명": "GS25궁동본점"
+    "점포명": "GS25오류팰리스점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25금천우림점"
+  },
+  {
+    "파트명": "이강일",
+    "점포명": "GS25뉴고척한솔점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25구로행운점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산V1점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25구로가리봉점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25구로거성점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가리봉역점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25금천패션점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산KM타워점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산KS점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산LG센터점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산SKV1점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산미소점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산스타점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산엘리시아점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25가산포스트6차점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25뉴가산세진점"
+  },
+  {
+    "파트명": "임동일",
+    "점포명": "GS25뉴금천갑을점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25가산디폴리스점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25가산에이스점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25고척사랑점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25고척센츄리점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25구로유앤아이점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25구로제일점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25구로허브점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25구일우성점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25구로NC점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25더뉴벽산밸리점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25고척점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25고척제일점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25구로신화점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25금천타운점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25가산하이엔드점"
+  },
+  {
+    "파트명": "임정환",
+    "점포명": "GS25더뉴가산본점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로아울렛점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로중앙로점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로W타워점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로중앙유통점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로벚꽃점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로미래점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로미주점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로사랑점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로새싹점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로영흥점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로이편한점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25구로화원점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25신구로자이점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25신도림비즈점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25신도림콜카빌점"
+  },
+  {
+    "파트명": "전혜진",
+    "점포명": "GS25테크노마트점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25대륭포스트타워8점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25대림우성점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로메트로점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로미소점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로대림점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로디지탈점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로벤처점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로빌란트점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로삼성점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로싸이언점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로이앤씨2차점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로지벨리몰점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25구로진성점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25대륭포스트점"
+  },
+  {
+    "파트명": "황세민",
+    "점포명": "GS25드림타워2점"
   }
 ];
 
-    // 페이지 제목 + 점포 수 + 지정 주소 수 기반 캐시 키
-    const CACHE_SIG = encodeURIComponent(document.title).slice(0, 28) + "_" + RAW_STORES.length + "_" + Object.keys(CUSTOM_EXACT_ADDRESSES || {}).length;
-    const CACHE_STORAGE_KEY = "gs25_map_cache_" + CACHE_SIG;
-    const CHECK_STORAGE_KEY = "gs25_map_check_" + CACHE_SIG;
+    const CACHE_SIG = encodeURIComponent(document.title).slice(0, 24) + "_" + RAW_STORES.length + "_" + Object.keys(CUSTOM_EXACT_ADDRESSES || {}).length;
+    const CACHE_STORAGE_KEY = "gs25_map_cache_v4_" + CACHE_SIG;
+    const CHECK_STORAGE_KEY = "gs25_map_check_v4_" + CACHE_SIG;
 
     let stores = RAW_STORES.map((item, idx) => {
       const spaced = item["점포명"].replace(/^GS25\s*/, "GS25 ");
@@ -475,7 +895,7 @@
       return {
         id: idx,
         part: item["파트명"],
-        name: item["점포명"],
+        name: item["점포명"], // 화면 표시 점포명 100% 원본 보존
         presetAddr: presetAddr,
         lat: null,
         lng: null,
@@ -580,6 +1000,7 @@
       geocodeAllStores(false);
     }
 
+    // 내부 다단계 검색 키워드 후보 생성 (화면 표시 점포명은 절대 변경하지 않음)
     function buildCandidateQueries(rawName) {
       const candidates = [];
       const pushUnique = (q) => { if (q && !candidates.includes(q)) candidates.push(q); };
@@ -588,11 +1009,12 @@
       pushUnique(`GS25 ${branch}`);
       pushUnique(rawName);
 
+      // 이표기 내부 검색 후보 적용
       const normalized = branch
-        .replace("디지탈", "디지털")
-        .replace("지벨리", "지밸리")
-        .replace("하이앤드", "하이엔드")
-        .replace("타워8점", "타워8차점");
+        .replace(/디지탈/g, "디지털")
+        .replace(/지벨리/g, "지밸리")
+        .replace(/하이앤드/g, "하이엔드")
+        .replace(/8점$/, "8차점");
       if (normalized !== branch) {
         pushUnique(`GS25 ${normalized}`);
       }
@@ -601,6 +1023,7 @@
         REGION_CONFIG.priorityKeywords.slice(0, 2).forEach(kw => {
           const shortKw = kw.replace(/(시|구|군)$/, "");
           pushUnique(`${shortKw} GS25 ${branch}`);
+          if (normalized !== branch) pushUnique(`${shortKw} GS25 ${normalized}`);
         });
       }
 
@@ -692,10 +1115,10 @@
         document.getElementById("geocodeProgressText").textContent = `정밀 위치 검색 중 (${done + 1} / ${total})...`;
         let found = null;
 
-        // 1순위: CUSTOM_EXACT_ADDRESSES에 입력된 도로명/지번 주소 지오코딩
+        // 1순위: CUSTOM_EXACT_ADDRESSES에 지정된 주소지를 Geocoder로 최우선 매핑
         if (st.presetAddr) {
           const addrHit = await addressToCoord(geocoder, st.presetAddr);
-          await sleep(140);
+          await sleep(150);
           if (addrHit) {
             found = {
               lat: addrHit.lat,
@@ -707,12 +1130,12 @@
           }
         }
 
-        // 2순위: 편의점(CS2) 카테고리 다단계 키워드 검색
+        // 2순위: 주소 미지정 시 편의점(CS2) 카테고리 다단계 키워드 검색
         if (!found) {
           const queries = buildCandidateQueries(st.name);
           for (const q of queries) {
             const hit = await keywordSearchCS2(ps, q);
-            await sleep(210);
+            await sleep(220); // API 호출 제한 방지 딜레이
             if (hit) {
               found = {
                 lat: parseFloat(hit.y),
@@ -742,7 +1165,7 @@
         } else {
           st.lat = REGION_CONFIG.centerLat || 37.4925;
           st.lng = REGION_CONFIG.centerLng || 126.8725;
-          st.address = `${REGION_CONFIG.label || "기준 권역"} (미검색 - 우측 [보정]으로 지정하세요)`;
+          st.address = `${REGION_CONFIG.label || "기준 권역"} (미검색 - 우측 [보정] 클릭)`;
           st.matched = false;
         }
 
@@ -780,7 +1203,7 @@
 
     function forceReGeocode() {
       geocodeAllStores(true);
-      showToast("카카오맵에서 전체 점포 위치를 다시 검색합니다.");
+      showToast("캐시를 초기화하고 전체 점포 위치를 다시 검색합니다.");
     }
 
     function startCalibMode(storeId) {
@@ -893,7 +1316,7 @@
         if (!target || !inputAddr) continue;
 
         const hit = await addressToCoord(geocoder, inputAddr);
-        await sleep(120);
+        await sleep(130);
         if (hit) {
           target.lat = hit.lat;
           target.lng = hit.lng;
